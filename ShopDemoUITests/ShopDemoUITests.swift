@@ -30,12 +30,15 @@ final class ShopDemoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["add_backpack"].waitForExistence(timeout: 10))
     }
 
-    /// Waits until the element can actually be tapped (not mid-transition, not under the keyboard).
+    /// Waits for the element, then taps its centre by coordinate.
+    /// SwiftUI List rows can report buttons as not hittable on CI simulators even when they are visible.
     private func tapWhenHittable(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        let hittable = NSPredicate(format: "exists == true AND hittable == true")
-        let exp = XCTNSPredicateExpectation(predicate: hittable, object: element)
-        XCTAssertEqual(XCTWaiter().wait(for: [exp], timeout: 10), .completed, "Not hittable: \(element)", file: file, line: line)
-        element.tap()
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "Missing: \(element)", file: file, line: line)
+        if element.isHittable {
+            element.tap()
+        } else {
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
     }
 
     // MARK: login
