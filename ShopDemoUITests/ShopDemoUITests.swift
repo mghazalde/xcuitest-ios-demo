@@ -27,6 +27,15 @@ final class ShopDemoUITests: XCTestCase {
     private func logInAndWaitForCatalog() {
         logIn()
         XCTAssertTrue(app.navigationBars["Catalog"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["add_backpack"].waitForExistence(timeout: 10))
+    }
+
+    /// Waits until the element can actually be tapped (not mid-transition, not under the keyboard).
+    private func tapWhenHittable(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let hittable = NSPredicate(format: "exists == true AND hittable == true")
+        let exp = XCTNSPredicateExpectation(predicate: hittable, object: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [exp], timeout: 10), .completed, "Not hittable: \(element)", file: file, line: line)
+        element.tap()
     }
 
     // MARK: login
@@ -66,16 +75,16 @@ final class ShopDemoUITests: XCTestCase {
     func testTC06_addingProductsUpdatesCartCount() {
         logInAndWaitForCatalog()
         XCTAssertTrue(app.buttons["Cart (0)"].exists)
-        app.buttons["add_backpack"].tap()
-        app.buttons["add_tshirt"].tap()
+        tapWhenHittable(app.buttons["add_backpack"])
+        tapWhenHittable(app.buttons["add_tshirt"])
         XCTAssertTrue(app.buttons["Cart (2)"].waitForExistence(timeout: 5))
     }
 
     func testTC07_cartShowsItemsAndTotal() {
         logInAndWaitForCatalog()
-        app.buttons["add_backpack"].tap()
-        app.buttons["add_bikelight"].tap()
-        app.buttons["Cart (2)"].tap()
+        tapWhenHittable(app.buttons["add_backpack"])
+        tapWhenHittable(app.buttons["add_bikelight"])
+        tapWhenHittable(app.buttons["Cart (2)"])
         XCTAssertTrue(app.staticTexts["Backpack"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Bike Light"].exists)
         XCTAssertEqual(app.staticTexts["totalLabel"].label, "Total: $39.98")
@@ -83,16 +92,16 @@ final class ShopDemoUITests: XCTestCase {
 
     func testTC08_checkoutConfirmsTheOrderAndEmptiesTheCart() {
         logInAndWaitForCatalog()
-        app.buttons["add_tshirt"].tap()
-        app.buttons["Cart (1)"].tap()
-        app.buttons["checkoutButton"].tap()
+        tapWhenHittable(app.buttons["add_tshirt"])
+        tapWhenHittable(app.buttons["Cart (1)"])
+        tapWhenHittable(app.buttons["checkoutButton"])
         XCTAssertTrue(app.staticTexts["orderConfirmation"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Cart (0)"].exists)
     }
 
     func testTC09_logoutReturnsToLoginScreen() {
         logInAndWaitForCatalog()
-        app.buttons["logoutButton"].tap()
+        tapWhenHittable(app.buttons["logoutButton"])
         XCTAssertTrue(app.buttons["loginButton"].waitForExistence(timeout: 5))
     }
 }
