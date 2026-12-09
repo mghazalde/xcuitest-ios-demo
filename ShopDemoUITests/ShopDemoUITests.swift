@@ -41,6 +41,11 @@ final class ShopDemoUITests: XCTestCase {
         }
     }
 
+    /// True when the catalog shows "Cart: <n>".
+    private func cartCount(_ n: String) -> Bool {
+        app.staticTexts["cartCount"].waitForExistence(timeout: 5) && NSPredicate(format: "label == %@", "Cart: \(n)").evaluate(with: app.staticTexts["cartCount"])
+    }
+
     // MARK: login
 
     func testTC01_loginScreenShowsAllControls() {
@@ -77,17 +82,17 @@ final class ShopDemoUITests: XCTestCase {
 
     func testTC06_addingProductsUpdatesCartCount() {
         logInAndWaitForCatalog()
-        XCTAssertTrue(app.buttons["Cart (0)"].exists)
+        XCTAssertTrue(cartCount("0"))
         tapWhenHittable(app.buttons["add_backpack"])
         tapWhenHittable(app.buttons["add_tshirt"])
-        XCTAssertTrue(app.buttons["Cart (2)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(cartCount("2"))
     }
 
     func testTC07_cartShowsItemsAndTotal() {
         logInAndWaitForCatalog()
         tapWhenHittable(app.buttons["add_backpack"])
         tapWhenHittable(app.buttons["add_bikelight"])
-        tapWhenHittable(app.buttons["Cart (2)"])
+        tapWhenHittable(app.buttons["cartLink"])
         XCTAssertTrue(app.staticTexts["Backpack"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Bike Light"].exists)
         XCTAssertEqual(app.staticTexts["totalLabel"].label, "Total: $39.98")
@@ -96,10 +101,10 @@ final class ShopDemoUITests: XCTestCase {
     func testTC08_checkoutConfirmsTheOrderAndEmptiesTheCart() {
         logInAndWaitForCatalog()
         tapWhenHittable(app.buttons["add_tshirt"])
-        tapWhenHittable(app.buttons["Cart (1)"])
+        tapWhenHittable(app.buttons["cartLink"])
         tapWhenHittable(app.buttons["checkoutButton"])
         XCTAssertTrue(app.staticTexts["orderConfirmation"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Cart (0)"].exists)
+        XCTAssertTrue(cartCount("0"))
     }
 
     func testTC09_logoutReturnsToLoginScreen() {

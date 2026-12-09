@@ -50,6 +50,17 @@ struct CatalogView: View {
     var body: some View {
         ScrollView {
           VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("Cart: \(store.cart.count)")
+                    .accessibilityIdentifier("cartCount")
+                Spacer()
+                NavigationLink("Open cart") { CartView() }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("cartLink")
+                Button("Log out") { store.logout() }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("logoutButton")
+            }
             ForEach(Store.catalog) { product in
                 HStack {
                     VStack(alignment: .leading) {
@@ -70,16 +81,6 @@ struct CatalogView: View {
           .padding()
         }
         .navigationTitle("Catalog")
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Log out") { store.logout() }
-                    .accessibilityIdentifier("logoutButton")
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                NavigationLink("Cart (\(store.cart.count))") { CartView() }
-                    .accessibilityIdentifier("cartLink")
-            }
-        }
     }
 }
 
