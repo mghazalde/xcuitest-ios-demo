@@ -1,0 +1,48 @@
+name: XCUITest iOS tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  xcuitest:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Pick an available iPhone simulator
+        run: |
+          xcodebuild -version
+          NAME=$(xcrun simctl list devices available | grep -m1 -E 'iPhone [0-9]+ *\(' | sed -E 's/^ *(.*) \([0-9A-F-]{36}\).*$/\1/')
+          echo "Using simulator: $NAME"
+          echo "SIM_NAME=$NAME" >> "$GITHUB_ENV"
+
+      - name: Run UI tests
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project ShopDemo.xcodeproj \
+            -scheme ShopDemo \
+            -destination "platform=iOS Simulator,name=$SIM_NAME" \
+            -resultBundlePath build/TestResults.xcresult \
+            | tee build/xcodebuild.log
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcuitest-results
+          path: |
+            build/TestResults.xcresult
+            build/xcodebuild.log
+          if-no-files-found: warn

@@ -1,0 +1,38 @@
+name: ShopDemo
+options:
+  bundleIdPrefix: dev.ghazal
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  ShopDemo:
+    type: application
+    platform: iOS
+    sources: [ShopDemo]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghazal.ShopDemo
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+  ShopDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ShopDemoUITests]
+    dependencies:
+      - target: ShopDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghazal.ShopDemoUITests
+        TEST_TARGET_NAME: ShopDemo
+schemes:
+  ShopDemo:
+    build:
+      targets:
+        ShopDemo: all
+    test:
+      targets:
+        - ShopDemoUITests
