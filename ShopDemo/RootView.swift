@@ -48,7 +48,8 @@ struct CatalogView: View {
     @EnvironmentObject var store: Store
 
     var body: some View {
-        List {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
             ForEach(Store.catalog) { product in
                 HStack {
                     VStack(alignment: .leading) {
@@ -57,16 +58,16 @@ struct CatalogView: View {
                     }
                     Spacer()
                     Button("Add") { store.add(product) }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.bordered)
                         .accessibilityIdentifier("add_\(product.id)")
                 }
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("row_\(product.id)")
             }
             if store.orderPlaced {
                 Text("Order placed")
                     .accessibilityIdentifier("orderConfirmation")
             }
+          }
+          .padding()
         }
         .navigationTitle("Catalog")
         .toolbar {
