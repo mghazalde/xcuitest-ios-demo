@@ -26,8 +26,10 @@ struct LoginView: View {
                 TextField("Username", text: $username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .textContentType(.oneTimeCode)
                     .accessibilityIdentifier("usernameField")
                 SecureField("Password", text: $password)
+                    .textContentType(.oneTimeCode)
                     .accessibilityIdentifier("passwordField")
                 Button("Log in") {
                     error = store.login(username: username, password: password)

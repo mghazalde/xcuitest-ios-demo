@@ -22,6 +22,10 @@ final class ShopDemoUITests: XCTestCase {
             field.typeText(password)
         }
         app.buttons["loginButton"].tap()
+        // Dismiss iOS password-save / keyboard prompts if they show up
+        for label in ["Not Now", "Cancel"] where app.buttons[label].waitForExistence(timeout: 1) {
+            app.buttons[label].tap()
+        }
     }
 
     private func logInAndWaitForCatalog() {
